@@ -1,0 +1,85 @@
+name: Release
+
+# Uma tag nova no formato vX.Y.Z compila, testa e publica o binário no GitHub Releases.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    uses: ./.github/workflows/ci.yml
+
+  compilar:
+    needs: testes
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    env:
+      CARGO_TERM_COLOR: always
+      PACOTE: gblinux-x86_64-linux
+    steps:
+      - name: Dependências do sistema
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl git build-essential pkg-config
+
+      - uses: actions/checkout@v4
+
+      - name: Rust
+        run: |
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Conferir a tag com a versão do Cargo.toml
+        run: |
+          versao=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          if [ "v$versao" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::A tag $GITHUB_REF_NAME não corresponde à versão $versao do Cargo.toml"
+            exit 1
+          fi
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Compilar
+        run: cargo build --release --locked
+
+      - name: Empacotar
+        run: |
+          mkdir "$PACOTE"
+          cp target/release/gblinux README.md DRIVER.md LICENSE "$PACOTE/"
+          tar -czf "$PACOTE.tar.gz" "$PACOTE"
+          sha256sum "$PACOTE.tar.gz" > "$PACOTE.tar.gz.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pacote
+          path: |
+            ${{ env.PACOTE }}.tar.gz
+            ${{ env.PACOTE }}.tar.gz.sha256
+            install.sh
+          if-no-files-found: error
+
+  publicar:
+    needs: compilar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pacote
+
+      - name: Criar a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes \
+            --verify-tag \
+            gblinux-x86_64-linux.tar.gz \
+            gblinux-x86_64-linux.tar.gz.sha256 \
+            install.sh
