@@ -30,7 +30,7 @@ struct Linha {
 
 #[derive(Subcommand)]
 enum Comando {
-    /// Instala o driver do token (pede a senha do sudo) e sai
+    /// Instala o driver do token no Ubuntu e derivados (pede a senha do sudo) e sai
     InstallDrive,
     /// Assina um PDF pelo assinador aberto, como se o pedido viesse do navegador
     TestarAssinatura {

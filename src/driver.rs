@@ -102,7 +102,9 @@ pub fn instalar_driver(sistema: &dyn Sistema) -> Result<(), ErroDriver> {
 fn instalar_driver_com(sistema: &dyn Sistema, sha256_esperado: &str) -> Result<(), ErroDriver> {
     if sistema.arquitetura() != "x86_64" || !sistema.tem_programa("apt-get") {
         return Err(ErroDriver(
-            "Este comando só funciona em Ubuntu e derivados de 64 bits (x86_64).".into(),
+            "Este comando só funciona em Ubuntu e derivados de 64 bits (x86_64). Para outras \
+             distribuições, veja https://github.com/renatormc/gblinux/blob/master/DRIVER.md"
+                .into(),
         ));
     }
     let root = sistema.eh_root();

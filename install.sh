@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Instala o Assinador de PDF: programa, driver do token e entrada no menu de aplicativos.
+# Instala o Assinador de PDF: programa e entrada no menu de aplicativos.
+# O driver do token é instalado à parte: veja DRIVER.md.
 # Uso: curl -fsSL https://raw.githubusercontent.com/renatormc/gblinux/master/install.sh | bash
 # Para uma versão específica: ... | GBLINUX_VERSAO=v0.2.0 bash
 set -euo pipefail
@@ -13,8 +14,8 @@ principal() {
         echo "Rode sem sudo: o programa é instalado para o seu usuário e a senha é pedida quando preciso." >&2
         exit 1
     fi
-    if ! command -v apt-get >/dev/null 2>&1 || ! command -v sudo >/dev/null 2>&1; then
-        echo "Este instalador só funciona em Ubuntu e derivados, com o sudo disponível." >&2
+    if ! command -v sudo >/dev/null 2>&1; then
+        echo "É preciso ter o sudo para instalar as bibliotecas da janela." >&2
         exit 1
     fi
     if [ "$(uname -m)" != "x86_64" ]; then
@@ -23,8 +24,17 @@ principal() {
     fi
 
     echo "==> Instalando as bibliotecas da janela"
-    sudo apt-get update
-    sudo apt-get install -y curl ca-certificates libgl1 libegl1 libxkbcommon0 libxkbcommon-x11-0
+    if command -v apt-get >/dev/null 2>&1; then
+        sudo apt-get update
+        sudo apt-get install -y curl ca-certificates libgl1 libegl1 libxkbcommon0 libxkbcommon-x11-0
+    elif command -v dnf >/dev/null 2>&1; then
+        sudo dnf install -y curl ca-certificates mesa-libGL mesa-libEGL libxkbcommon libxkbcommon-x11
+    elif command -v pacman >/dev/null 2>&1; then
+        sudo pacman -S --needed --noconfirm curl ca-certificates libglvnd libxkbcommon libxkbcommon-x11
+    else
+        echo "Distribuição não reconhecida: este instalador funciona com apt (Ubuntu), dnf (Fedora) e pacman (Arch Linux)." >&2
+        exit 1
+    fi
 
     # A versão antiga, em Python, ficava no mesmo lugar e precisa sair antes.
     if command -v pipx >/dev/null 2>&1 && pipx list --short 2>/dev/null | grep -q '^gblinux '; then
@@ -56,15 +66,14 @@ principal() {
     install -m 755 "$temporaria/$PACOTE/gblinux" "$destino/.gblinux.novo"
     mv -f "$destino/.gblinux.novo" "$destino/gblinux"
 
-    echo "==> Instalando o driver do token"
-    "$destino/gblinux" install-drive
-
     echo "==> Criando a entrada no menu de aplicativos"
     "$destino/gblinux" --instalar-atalho
 
     echo
     echo "Pronto: $("$destino/gblinux" --version) instalado em $destino/gblinux."
-    echo "Retire o token, conecte de novo e abra o Assinador de PDF pelo menu de aplicativos."
+    echo "Se ainda não instalou o driver do token, siga as instruções em"
+    echo "https://github.com/renatormc/gblinux/blob/master/DRIVER.md"
+    echo "Depois, retire o token, conecte de novo e abra o Assinador de PDF pelo menu de aplicativos."
     case ":$PATH:" in
         *":$destino:"*) ;;
         *) echo "Para usar o comando gblinux no terminal, encerre a sessão e entre de novo." ;;

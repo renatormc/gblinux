@@ -12,7 +12,7 @@ cargo run -- install-drive                 # instala o driver do token, com sudo
 cargo build --release                      # binário em target/release/gblinux
 ```
 
-Os passos do `install-drive` ficam em `src/driver.rs` e são os mesmos de `DRIVER.md`. Se mudar um,
+Os passos do `install-drive` ficam em `src/driver.rs` e são os mesmos da seção do Ubuntu em `DRIVER.md`. Se mudar um,
 mude o outro.
 
 | Variável | Padrão | Função |

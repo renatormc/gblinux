@@ -1,6 +1,6 @@
 [package]
 name = "gblinux"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 description = "Assinador de PDF com token A3 ICP-Brasil para Linux"
 license = "GPL-3.0-or-later"

@@ -4,35 +4,58 @@ Programa para Linux que assina documentos PDF com certificado digital ICP-Brasil
 Ele fica aberto no computador e atende os pedidos de assinatura feitos pela página web do sistema,
 no lugar do Goiás Biométrico.
 
-Estas instruções são para Ubuntu 22.04 ou mais novo e derivados, como Linux Mint e Pop!_OS, em
-computadores de 64 bits.
+Funciona em computadores de 64 bits com Ubuntu 22.04 ou mais novo e derivados (como Linux Mint e
+Pop!_OS), Fedora e Arch Linux.
 
 ## Instalação
 
+A instalação tem duas partes: o assinador e o driver do token.
+
+### 1. Instale o assinador
+
 Copie e cole este comando no terminal, sem `sudo`. Ele baixa o assinador da página de versões do
-GitHub, instala o driver do token e a entrada no menu de aplicativos, e pede a senha do `sudo` quando
-precisar.
+GitHub, instala as bibliotecas da janela e a entrada no menu de aplicativos, e pede a senha do `sudo`
+quando precisar.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/renatormc/gblinux/master/install.sh | bash
 ```
 
-Depois, retire o token, conecte de novo e abra o **Assinador de PDF** pelo menu. Veja
-[Como usar](#como-usar).
-
-Se o terminal disser que o `curl` não foi encontrado, instale-o com `sudo apt install curl`.
+Se o terminal disser que o `curl` não foi encontrado, instale-o com `sudo apt install curl`
+(Ubuntu), `sudo dnf install curl` (Fedora) ou `sudo pacman -S curl` (Arch Linux).
 
 Se você tinha a versão antiga, instalada com o `pipx`, o instalador a remove e coloca a nova no lugar.
 
+### 2. Instale o driver do token
+
+- **Ubuntu e derivados:** rode `gblinux install-drive`. O comando pede a senha do `sudo`.
+- **Arch Linux:** instale o pacote
+  [`epass2003-sdk-linux`](https://aur.archlinux.org/packages/epass2003-sdk-linux) do AUR, por
+  exemplo com `yay -S epass2003-sdk-linux`.
+- **Fedora:** siga os passos em [DRIVER.md](https://github.com/renatormc/gblinux/blob/master/DRIVER.md#fedora).
+
+O [DRIVER.md](https://github.com/renatormc/gblinux/blob/master/DRIVER.md) tem os detalhes de cada
+distribuição, inclusive a instalação manual no Ubuntu.
+
+Depois, retire o token, conecte de novo e abra o **Assinador de PDF** pelo menu. Veja
+[Como usar](#como-usar).
+
 ## Instalação por etapas
 
-Siga estes passos somente se não quiser usar o comando acima.
+Siga estes passos somente se não quiser usar o comando de instalação do assinador.
 
 ### 1. Instale as bibliotecas da janela
 
 ```bash
+# Ubuntu e derivados
 sudo apt update
 sudo apt install libgl1 libegl1 libxkbcommon0 libxkbcommon-x11-0
+
+# Fedora
+sudo dnf install mesa-libGL mesa-libEGL libxkbcommon libxkbcommon-x11
+
+# Arch Linux
+sudo pacman -S --needed libglvnd libxkbcommon libxkbcommon-x11
 ```
 
 ### 2. Baixe o assinador
@@ -48,18 +71,7 @@ install -m 755 gblinux-x86_64-linux/gblinux ~/.local/bin/gblinux
 
 Se o comando `gblinux` não for encontrado depois disso, encerre a sessão e entre de novo.
 
-### 3. Instale o driver do token
-
-```bash
-gblinux install-drive
-```
-
-O comando pede a senha do `sudo`. Depois disso, retire o token e conecte de novo.
-
-Se preferir instalar o driver à mão, veja o
-[procedimento manual](https://github.com/renatormc/gblinux/blob/master/DRIVER.md).
-
-### 4. Crie a entrada no menu de aplicativos
+### 3. Crie a entrada no menu de aplicativos
 
 ```bash
 gblinux --instalar-atalho
@@ -67,6 +79,10 @@ gblinux --instalar-atalho
 
 O **Assinador de PDF** vai aparecer no menu de aplicativos. Se não aparecer logo, encerre a sessão e
 entre de novo.
+
+### 4. Instale o driver do token
+
+Veja [Instale o driver do token](#2-instale-o-driver-do-token).
 
 ## Como usar
 
@@ -95,7 +111,7 @@ O arquivo assinado é salvo na mesma pasta, como `arquivo-assinado.pdf`.
 | O que acontece | O que fazer |
 |---|---|
 | `comando não encontrado` depois de instalar | Encerre a sessão e entre de novo |
-| `Token não encontrado` | Confira se o token está conectado e se o driver foi instalado |
+| `Token não encontrado` | Confira se o token está conectado e se o driver foi instalado (veja `DRIVER.md`) |
 | A janela de senha não aparece, ou `Assinador não respondeu` | Feche o assinador, retire o token, conecte de novo e abra o assinador |
 | `O assinador já está aberto` | Procure a janela que já está aberta |
 | Aviso de porta ocupada | Feche o assinador antigo ou o outro programa que usa as portas 3399 e 4499 |
